@@ -1,7 +1,10 @@
 package no.nav.klage.util
 
+import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import no.nav.klage.clients.kabalapi.KabalApiClient
+import no.nav.klage.clients.kabalapi.TrygderettenSaksnummerIsDuplicateInput
 import no.nav.klage.domain.entities.DokumentStatus
 import no.nav.klage.domain.entities.InngaaendeKanal
 import no.nav.klage.domain.entities.PartId
@@ -69,6 +72,7 @@ class ValidationUtilTest {
                 .contains(
                     "Oppgi saksnummeret fra Trygderetten. Må bestå av årstall etterfulgt av et løpenummer, for eksempel 2026123",
                 )
+            verify(exactly = 0) { kabalApiClient.checkTrygderettenSaksnummerDuplicate(any()) }
         }
 
         @Test
@@ -78,6 +82,20 @@ class ValidationUtilTest {
             assertThat(validationReasonsFor(registrering))
                 .contains(
                     "Saksnummeret fra Trygderetten må bestå av årstall etterfulgt av et løpenummer, for eksempel 2026123.",
+                )
+            verify(exactly = 0) { kabalApiClient.checkTrygderettenSaksnummerDuplicate(any()) }
+        }
+
+        @Test
+        fun `rejects a duplicate saksnummer`() {
+            val registrering = getAnkeRegistrering()
+            every {
+                kabalApiClient.checkTrygderettenSaksnummerDuplicate(TrygderettenSaksnummerIsDuplicateInput("2027123"))
+            } returns true
+
+            assertThat(validationReasonsFor(registrering))
+                .contains(
+                    "Saksnummeret fra Trygderetten er allerede registrert på en annen behandling. Kontroller at du har skrevet riktig saksnummer.",
                 )
         }
 

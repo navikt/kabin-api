@@ -105,7 +105,6 @@ import no.nav.klage.exceptions.MissingAccessException
 import no.nav.klage.exceptions.MulighetNotFoundException
 import no.nav.klage.exceptions.ReceiverNotFoundException
 import no.nav.klage.exceptions.RegistreringNotFoundException
-import no.nav.klage.exceptions.TrygderettenSaksnummerException
 import no.nav.klage.kodeverk.Enhet
 import no.nav.klage.kodeverk.Fagsystem
 import no.nav.klage.kodeverk.PartIdType
@@ -117,7 +116,6 @@ import no.nav.klage.kodeverk.hjemmel.Hjemmel
 import no.nav.klage.kodeverk.ytelse.Ytelse
 import no.nav.klage.repository.RegistreringRepository
 import no.nav.klage.util.TokenUtil
-import no.nav.klage.util.TrygderettenSaksnummer
 import no.nav.klage.util.ankeTypes
 import no.nav.klage.util.calculateFrist
 import no.nav.klage.util.contentDispositionHeaderValue
@@ -1958,22 +1956,7 @@ class RegistreringService(
             throw IllegalInputException("Saksnummer fra Trygderetten kan bare settes på behandling fra Trygderetten.")
         }
 
-        val trygderettenSaksnummer = input.trygderettenSaksnummer?.trim()
-        if (trygderettenSaksnummer.isNullOrEmpty()) {
-            throw TrygderettenSaksnummerException("Oppgi saksnummeret fra Trygderetten.")
-        }
-        if (!TrygderettenSaksnummer.isValid(value = trygderettenSaksnummer)) {
-            throw TrygderettenSaksnummerException(
-                "Saksnummeret fra Trygderetten må bestå av årstall etterfulgt av et løpenummer, for eksempel 2026123.",
-            )
-        }
-        if (kabalApiService.trygderettenSaksnummerIsDuplicate(trygderettenSaksnummer = trygderettenSaksnummer)) {
-            throw TrygderettenSaksnummerException(
-                "Saksnummeret fra Trygderetten er allerede registrert på en annen behandling. Kontroller at du har skrevet riktig saksnummer.",
-            )
-        }
-
-        registrering.trygderettenSaksnummer = trygderettenSaksnummer
+        registrering.trygderettenSaksnummer = input.trygderettenSaksnummer?.trim()
         registrering.modified = LocalDateTime.now()
 
         return TrygderettenSaksnummerChangeRegistreringView(

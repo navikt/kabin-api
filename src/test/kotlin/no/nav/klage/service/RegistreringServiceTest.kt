@@ -54,7 +54,6 @@ import no.nav.klage.exceptions.MissingAccessException
 import no.nav.klage.exceptions.MulighetNotFoundException
 import no.nav.klage.exceptions.ReceiverNotFoundException
 import no.nav.klage.exceptions.RegistreringNotFoundException
-import no.nav.klage.exceptions.TrygderettenSaksnummerException
 import no.nav.klage.kodeverk.Fagsystem
 import no.nav.klage.kodeverk.PartIdType
 import no.nav.klage.kodeverk.Tema
@@ -886,7 +885,6 @@ class RegistreringServiceTest {
             val registrering = getUnfinishedRegistrering(id = id)
             registrering.source = RegistreringSource.ANKE
             every { registreringRepository.findById(id) } returns Optional.of(registrering)
-            every { kabalApiService.trygderettenSaksnummerIsDuplicate("2027123") } returns false
 
             val view =
                 registreringService.setTrygderettenSaksnummer(
@@ -896,16 +894,15 @@ class RegistreringServiceTest {
 
             assertThat(registrering.trygderettenSaksnummer).isEqualTo("2027123")
             assertThat(view.trygderettenSaksnummer).isEqualTo("2027123")
-            verify(exactly = 1) { kabalApiService.trygderettenSaksnummerIsDuplicate("2027123") }
+            verify(exactly = 0) { kabalApiService.trygderettenSaksnummerIsDuplicate(any()) }
         }
 
         @Test
-        fun `trims valid saksnummer before duplicate check and storage`() {
+        fun `trims saksnummer before storage`() {
             val id = UUID.randomUUID()
             val registrering = getUnfinishedRegistrering(id = id)
             registrering.source = RegistreringSource.ANKE
             every { registreringRepository.findById(id) } returns Optional.of(registrering)
-            every { kabalApiService.trygderettenSaksnummerIsDuplicate("2027123") } returns false
 
             val view =
                 registreringService.setTrygderettenSaksnummer(
@@ -915,13 +912,13 @@ class RegistreringServiceTest {
 
             assertThat(registrering.trygderettenSaksnummer).isEqualTo("2027123")
             assertThat(view.trygderettenSaksnummer).isEqualTo("2027123")
-            verify(exactly = 1) { kabalApiService.trygderettenSaksnummerIsDuplicate("2027123") }
+            verify(exactly = 0) { kabalApiService.trygderettenSaksnummerIsDuplicate(any()) }
         }
 
         @ParameterizedTest
         @NullAndEmptySource
         @ValueSource(strings = ["  ", "\t\n"])
-        fun `rejects missing saksnummer without changing registration or calling Kabal`(saksnummer: String?) {
+        fun `allows clearing saksnummer without calling Kabal`(saksnummer: String?) {
             val id = UUID.randomUUID()
             val registrering = getUnfinishedRegistrering(id = id)
             registrering.source = RegistreringSource.ANKE
@@ -929,22 +926,22 @@ class RegistreringServiceTest {
             val modified = registrering.modified
             every { registreringRepository.findById(id) } returns Optional.of(registrering)
 
-            assertThatThrownBy {
+            val view =
                 registreringService.setTrygderettenSaksnummer(
                     registreringId = id,
                     input = TrygderettenSaksnummerInput(trygderettenSaksnummer = saksnummer),
                 )
-            }.isInstanceOf(TrygderettenSaksnummerException::class.java)
-                .hasMessage("Oppgi saksnummeret fra Trygderetten.")
 
-            assertThat(registrering.trygderettenSaksnummer).isEqualTo("2027123")
-            assertThat(registrering.modified).isEqualTo(modified)
+            assertThat(registrering.trygderettenSaksnummer).isEqualTo(saksnummer?.trim())
+            assertThat(view.trygderettenSaksnummer).isEqualTo(saksnummer?.trim())
+            assertThat(registrering.modified).isAfter(modified)
+            assertThat(view.modified).isEqualTo(registrering.modified)
             verify(exactly = 0) { kabalApiService.trygderettenSaksnummerIsDuplicate(any()) }
         }
 
         @ParameterizedTest
         @ValueSource(strings = ["2027", "2027-123", "1969123", "2027000", "202712345678", "abcd123"])
-        fun `rejects invalid saksnummer without changing registration or calling Kabal`(saksnummer: String) {
+        fun `stores invalid saksnummer for general validation without calling Kabal`(saksnummer: String) {
             val id = UUID.randomUUID()
             val registrering = getUnfinishedRegistrering(id = id)
             registrering.source = RegistreringSource.ANKE
@@ -952,23 +949,20 @@ class RegistreringServiceTest {
             val modified = registrering.modified
             every { registreringRepository.findById(id) } returns Optional.of(registrering)
 
-            assertThatThrownBy {
+            val view =
                 registreringService.setTrygderettenSaksnummer(
                     registreringId = id,
                     input = TrygderettenSaksnummerInput(trygderettenSaksnummer = saksnummer),
                 )
-            }.isInstanceOf(TrygderettenSaksnummerException::class.java)
-                .hasMessage(
-                    "Saksnummeret fra Trygderetten må bestå av årstall etterfulgt av et løpenummer, for eksempel 2026123.",
-                )
 
-            assertThat(registrering.trygderettenSaksnummer).isEqualTo("2027123")
-            assertThat(registrering.modified).isEqualTo(modified)
+            assertThat(registrering.trygderettenSaksnummer).isEqualTo(saksnummer)
+            assertThat(view.trygderettenSaksnummer).isEqualTo(saksnummer)
+            assertThat(registrering.modified).isAfter(modified)
             verify(exactly = 0) { kabalApiService.trygderettenSaksnummerIsDuplicate(any()) }
         }
 
         @Test
-        fun `rejects duplicate saksnummer without changing registration`() {
+        fun `stores saksnummer without checking for duplicates`() {
             val id = UUID.randomUUID()
             val registrering = getUnfinishedRegistrering(id = id)
             registrering.source = RegistreringSource.ANKE
@@ -977,40 +971,16 @@ class RegistreringServiceTest {
             every { registreringRepository.findById(id) } returns Optional.of(registrering)
             every { kabalApiService.trygderettenSaksnummerIsDuplicate("2027456") } returns true
 
-            assertThatThrownBy {
+            val view =
                 registreringService.setTrygderettenSaksnummer(
                     registreringId = id,
                     input = TrygderettenSaksnummerInput(trygderettenSaksnummer = "2027456"),
                 )
-            }.isInstanceOf(TrygderettenSaksnummerException::class.java)
-                .hasMessage(
-                    "Saksnummeret fra Trygderetten er allerede registrert på en annen behandling. Kontroller at du har skrevet riktig saksnummer.",
-                )
 
-            assertThat(registrering.trygderettenSaksnummer).isEqualTo("2027123")
-            assertThat(registrering.modified).isEqualTo(modified)
-        }
-
-        @Test
-        fun `propagates Kabal failure without changing registration`() {
-            val id = UUID.randomUUID()
-            val registrering = getUnfinishedRegistrering(id = id)
-            registrering.source = RegistreringSource.ANKE
-            registrering.trygderettenSaksnummer = "2027123"
-            val modified = registrering.modified
-            val failure = RuntimeException("Kabal unavailable")
-            every { registreringRepository.findById(id) } returns Optional.of(registrering)
-            every { kabalApiService.trygderettenSaksnummerIsDuplicate("2027456") } throws failure
-
-            assertThatThrownBy {
-                registreringService.setTrygderettenSaksnummer(
-                    registreringId = id,
-                    input = TrygderettenSaksnummerInput(trygderettenSaksnummer = "2027456"),
-                )
-            }.isSameAs(failure)
-
-            assertThat(registrering.trygderettenSaksnummer).isEqualTo("2027123")
-            assertThat(registrering.modified).isEqualTo(modified)
+            assertThat(registrering.trygderettenSaksnummer).isEqualTo("2027456")
+            assertThat(view.trygderettenSaksnummer).isEqualTo("2027456")
+            assertThat(registrering.modified).isAfter(modified)
+            verify(exactly = 0) { kabalApiService.trygderettenSaksnummerIsDuplicate(any()) }
         }
 
         @Test
