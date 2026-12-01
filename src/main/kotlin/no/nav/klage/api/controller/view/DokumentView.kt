@@ -60,6 +60,7 @@ data class DokumentReferanse(
         enum class SkjermingType {
             POL,
             FEIL,
+            ARK,
         }
     }
 
