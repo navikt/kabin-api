@@ -21,6 +21,7 @@ import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import java.time.LocalDate
 
@@ -96,5 +97,16 @@ class CommonControllerTest {
             ).andExpect(status().isOk)
             .andExpect(content().contentType(MediaType.APPLICATION_JSON))
             .andExpect(content().string("\"2024-01-10\""))
+    }
+
+    @Test
+    fun `problem detail has instance`() {
+        mockMvc
+            .perform(
+                post("/calculatefrist")
+                    .content("{ not json")
+                    .contentType(MediaType.APPLICATION_JSON),
+            ).andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.instance").value("/calculatefrist"))
     }
 }
