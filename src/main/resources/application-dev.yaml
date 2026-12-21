@@ -4,8 +4,8 @@ SAF_SCOPE: dev-fss.teamdokumenthandtering.saf
 DOK_ARKIV_SCOPE: dev-fss.teamdokumenthandtering.dokarkiv
 DOK_ARKIV_SERVICE_URL: https://dokarkiv-q2.dev-fss-pub.nais.io/rest/journalpostapi/v1
 
-KLAGE_FSS_PROXY_URL: https://klage-fss-proxy.dev-fss-pub.nais.io
 KLANKE_URL: https://klanke.dev-fss-pub.nais.io
+KLANKE_MOCK_URL: http://klanke-mock
 
 FSS_CLUSTER: dev-fss
 

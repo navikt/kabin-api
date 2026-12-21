@@ -23,7 +23,6 @@ class TokenUtilTest {
             safScope = "saf",
             gosysOppgaveScope = "gosys-oppgave",
             dokArkivScope = "dok-arkiv",
-            klageFssProxyScope = "klage-fss-proxy",
             klankeScope = "klanke",
             klageLookupScope = "klage-lookup",
         )
@@ -60,7 +59,6 @@ class TokenUtilTest {
         assertThat(tokenUtil.getOnBehalfOfTokenWithSafScope()).isEqualTo("obo-saf")
         assertThat(tokenUtil.getOnBehalfOfTokenWithGosysOppgaveScope()).isEqualTo("obo-gosys-oppgave")
         assertThat(tokenUtil.getOnBehalfOfTokenWithDokArkivScope()).isEqualTo("obo-dok-arkiv")
-        assertThat(tokenUtil.getOnBehalfOfTokenWithKlageFSSProxyScope()).isEqualTo("obo-klage-fss-proxy")
         assertThat(tokenUtil.getOnBehalfOfTokenWithKlankeScope()).isEqualTo("obo-klanke")
         assertThat(tokenUtil.getOnBehalfOfTokenWithKlageLookupScope()).isEqualTo("obo-klage-lookup")
     }
@@ -70,7 +68,6 @@ class TokenUtilTest {
         every { texasClient.machineToMachineToken(any()) } answers { "m2m-${firstArg<String>()}" }
 
         assertThat(tokenUtil.getMaskinTilMaskinTokenWithKabalApiScope()).isEqualTo("m2m-kabal-api")
-        assertThat(tokenUtil.getMaskinTilMaskinTokenWithKlageFSSProxyScope()).isEqualTo("m2m-klage-fss-proxy")
         assertThat(tokenUtil.getMaskinTilMaskinTokenWithKlankeScope()).isEqualTo("m2m-klanke")
         assertThat(tokenUtil.getMaskinTilMaskinTokenWithKlageLookupScope()).isEqualTo("m2m-klage-lookup")
     }

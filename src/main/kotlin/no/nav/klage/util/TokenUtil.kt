@@ -23,7 +23,6 @@ class TokenUtil(
     @Value($$"api://${SAF_SCOPE}/.default") private val safScope: String,
     @Value($$"api://${GOSYS_OPPGAVE_SCOPE}/.default") private val gosysOppgaveScope: String,
     @Value($$"api://${DOK_ARKIV_SCOPE}/.default") private val dokArkivScope: String,
-    @Value($$"api://${FSS_CLUSTER}.klage.klage-fss-proxy/.default") private val klageFssProxyScope: String,
     @Value($$"api://${FSS_CLUSTER}.klage.klanke/.default") private val klankeScope: String,
     @Value($$"api://${NAIS_CLUSTER_NAME}.${NAIS_NAMESPACE}.${KLAGE_LOOKUP_APP_NAME}/.default") private val klageLookupScope: String,
 ) {
@@ -128,10 +127,6 @@ class TokenUtil(
     fun getOnBehalfOfTokenWithGosysOppgaveScope(): String = onBehalfOf(target = "gosys-oppgave", scope = gosysOppgaveScope)
 
     fun getOnBehalfOfTokenWithDokArkivScope(): String = onBehalfOf(target = "dok-arkiv", scope = dokArkivScope)
-
-    fun getOnBehalfOfTokenWithKlageFSSProxyScope(): String = onBehalfOf(target = "klage-fss-proxy", scope = klageFssProxyScope)
-
-    fun getMaskinTilMaskinTokenWithKlageFSSProxyScope(): String = machineToMachine(target = "klage-fss-proxy", scope = klageFssProxyScope)
 
     fun getOnBehalfOfTokenWithKlankeScope(): String = onBehalfOf(target = "klanke", scope = klankeScope)
 

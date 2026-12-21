@@ -729,22 +729,17 @@ class RegistreringService(
     fun Registrering.reinitializeMuligheter() {
         val input = IdnummerInput(idnummer = sakenGjelder!!.value)
 
-        val tokenWithKlageFSSProxyScope = "Bearer ${tokenUtil.getOnBehalfOfTokenWithKlageFSSProxyScope()}"
-
         val klagemuligheterFromInfotrygdMono =
             klageFssProxyService.getKlagemuligheterAsMono(
                 input = input,
-                token = tokenWithKlageFSSProxyScope,
             )
         val klageTilbakebetalingMuligheterFromInfotrygdMono =
             klageFssProxyService.getKlageTilbakebetalingMuligheterAsMono(
                 input = input,
-                token = tokenWithKlageFSSProxyScope,
             )
         val ankemuligheterFromInfotrygdMono =
             klageFssProxyService.getAnkemuligheterAsMono(
                 input = input,
-                token = tokenWithKlageFSSProxyScope,
             )
 
         val saksbehandlerAccessTokenWithKabalApiScope =

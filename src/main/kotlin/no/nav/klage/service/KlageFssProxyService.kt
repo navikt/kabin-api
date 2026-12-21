@@ -19,36 +19,25 @@ class KlageFssProxyService(
         private val logger = getLogger(javaClass.enclosingClass)
     }
 
-    fun getAnkemuligheterAsMono(
-        input: IdnummerInput,
-        token: String,
-    ): Mono<List<SakFromKlanke>> =
+    fun getAnkemuligheterAsMono(input: IdnummerInput): Mono<List<SakFromKlanke>> =
         if (klankeService.checkAccess().access) {
             klankeService.searchKlanke(
                 input = KlankeSearchInput(fnr = input.idnummer, sakstype = "ANKE"),
-                token = token,
             )
         } else {
             Mono.empty()
         }
 
-    fun getKlagemuligheterAsMono(
-        input: IdnummerInput,
-        token: String,
-    ): Mono<List<SakFromKlanke>> {
+    fun getKlagemuligheterAsMono(input: IdnummerInput): Mono<List<SakFromKlanke>> {
         // Deliberately fail if missing access.
         val klageSaker =
             klankeService.searchKlanke(
                 input = KlankeSearchInput(fnr = input.idnummer, sakstype = "KLAGE"),
-                token = token,
             )
         return klageSaker
     }
 
-    fun getKlageTilbakebetalingMuligheterAsMono(
-        input: IdnummerInput,
-        token: String,
-    ): Mono<List<SakFromKlanke>> {
+    fun getKlageTilbakebetalingMuligheterAsMono(input: IdnummerInput): Mono<List<SakFromKlanke>> {
         // Deliberately fail if missing access.
         val klageTilbakebetalingSaker =
             klankeService.searchKlanke(
@@ -57,7 +46,6 @@ class KlageFssProxyService(
                         fnr = input.idnummer,
                         sakstype = "KLAGE_TILBAKEBETALING",
                     ),
-                token = token,
             )
         return klageTilbakebetalingSaker
     }
