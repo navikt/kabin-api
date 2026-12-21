@@ -5,7 +5,7 @@ import java.time.LocalDate
 
 data class KlankeSearchInput(
     val fnr: String,
-    val sakstype: String,
+    val sakstyper: List<String>,
 )
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -20,11 +20,7 @@ data class SakFromKlanke(
 )
 
 data class HandledInKabalInput(
-    val fristAsString: String,
-)
-
-data class Access(
-    val access: Boolean,
+    val frist: LocalDate,
 )
 
 data class GetSakAppAccessInput(

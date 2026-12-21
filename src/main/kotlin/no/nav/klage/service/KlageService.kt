@@ -14,7 +14,7 @@ import java.util.UUID
 class KlageService(
     private val validationUtil: ValidationUtil,
     private val dokArkivService: DokArkivService,
-    private val klageFssProxyService: KlageFssProxyService,
+    private val klankeService: KlankeService,
     private val kabalApiService: KabalApiService,
     private val gosysOppgaveService: GosysOppgaveService,
 ) {
@@ -92,7 +92,7 @@ class KlageService(
             )
 
         try {
-            klageFssProxyService.setToHandledInKabal(
+            klankeService.setToHandledInKabal(
                 sakId = mulighet.currentFagystemTechnicalId,
                 frist = frist,
             )

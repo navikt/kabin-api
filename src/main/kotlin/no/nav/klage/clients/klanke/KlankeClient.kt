@@ -44,16 +44,6 @@ class KlankeClient(
             .block()
             ?: throw RuntimeException("Empty result")
 
-    fun checkAccess(): Access =
-        klankeWebClient
-            .get()
-            .uri { it.path("/rest/access").build() }
-            .headers { if (sendTokens) it.setBearerAuth(tokenUtil.getOnBehalfOfTokenWithKlankeScope()) }
-            .retrieve()
-            .bodyToMono<Access>()
-            .block()
-            ?: throw RuntimeException("Empty result")
-
     fun setToHandledInKabal(
         sakId: String,
         input: HandledInKabalInput,

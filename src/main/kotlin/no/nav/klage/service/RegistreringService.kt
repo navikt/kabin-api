@@ -143,7 +143,7 @@ class RegistreringService(
     private val gjenopptakService: GjenopptakService,
     private val documentService: DocumentService,
     private val dokArkivService: DokArkivService,
-    private val klageFssProxyService: KlageFssProxyService,
+    private val klankeService: KlankeService,
     private val safService: SafService,
     private val fileApiClient: FileApiClient,
 ) {
@@ -729,18 +729,7 @@ class RegistreringService(
     fun Registrering.reinitializeMuligheter() {
         val input = IdnummerInput(idnummer = sakenGjelder!!.value)
 
-        val klagemuligheterFromInfotrygdMono =
-            klageFssProxyService.getKlagemuligheterAsMono(
-                input = input,
-            )
-        val klageTilbakebetalingMuligheterFromInfotrygdMono =
-            klageFssProxyService.getKlageTilbakebetalingMuligheterAsMono(
-                input = input,
-            )
-        val ankemuligheterFromInfotrygdMono =
-            klageFssProxyService.getAnkemuligheterAsMono(
-                input = input,
-            )
+        val muligheterFromInfotrygdMono = klankeService.getMuligheterFromInfotrygdAsMono(fnr = input.idnummer)
 
         val saksbehandlerAccessTokenWithKabalApiScope =
             "Bearer ${tokenUtil.getOnBehalfOfTokenWithKabalApiScope()}"
@@ -779,9 +768,7 @@ class RegistreringService(
 
         Flux
             .merge(
-                klagemuligheterFromInfotrygdMono,
-                klageTilbakebetalingMuligheterFromInfotrygdMono,
-                ankemuligheterFromInfotrygdMono,
+                muligheterFromInfotrygdMono,
                 ankemuligheterFoer2027FromKabalMono,
                 ankemuligheterEtter2027FromKabalMono,
                 omgjoeringskravmuligheterFromKabalMono,
