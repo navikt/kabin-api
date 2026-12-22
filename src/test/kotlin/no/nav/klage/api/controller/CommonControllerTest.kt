@@ -1,7 +1,5 @@
 package no.nav.klage.api.controller
 
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import com.ninjasquad.springmockk.MockkBean
 import io.mockk.every
 import no.nav.klage.api.controller.view.CalculateFristInput
@@ -23,6 +21,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import java.time.LocalDate
 
 @WebMvcTest(CommonController::class)
@@ -52,7 +51,7 @@ class CommonControllerTest {
     @MockkBean
     lateinit var gosysOppgaveService: GosysOppgaveService
 
-    private val mapper = jacksonObjectMapper().registerModule(JavaTimeModule())
+    private val mapper = jacksonObjectMapper()
 
     private val calculateFristInputWeeks =
         CalculateFristInput(

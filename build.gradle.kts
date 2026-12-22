@@ -6,7 +6,7 @@ import org.jlleitschuh.gradle.ktlint.reporter.ReporterType
 val ktlintVersion = "1.8.0"
 val klageAuthVersion = "0.4.0"
 val logstashVersion = "9.0"
-val springDocVersion = "3.2.0"
+val springDocVersion = "3.3.0"
 val springMockkVersion = "5.0.1"
 val logbackSyslog4jVersion = "1.0.0"
 val klageKodeverkVersion = "4.0.4"
@@ -54,7 +54,6 @@ dependencies {
     implementation("com.zaxxer:HikariCP")
     implementation("org.postgresql:postgresql")
 
-    implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
     implementation("tools.jackson.module:jackson-module-kotlin")
     implementation("ch.qos.logback:logback-classic")
 
