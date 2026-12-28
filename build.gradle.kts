@@ -4,12 +4,12 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import org.jlleitschuh.gradle.ktlint.reporter.ReporterType
 
 val ktlintVersion = "1.8.0"
-val klageAuthVersion = "0.4.0"
+val klageAuthVersion = "1.0.5"
 val logstashVersion = "9.0"
-val springDocVersion = "3.3.0"
+val springDocVersion = "3.3.1"
 val springMockkVersion = "5.0.1"
 val logbackSyslog4jVersion = "1.0.0"
-val klageKodeverkVersion = "4.0.4"
+val klageKodeverkVersion = "4.0.7"
 val testContainersVersion = "2.0.5"
 val otelVersion = "1.69.1"
 
